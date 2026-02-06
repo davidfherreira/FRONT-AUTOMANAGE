@@ -1,6 +1,6 @@
-import React from 'react';
-import { View, Text, Alert, ScrollView } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import React from 'react';
+import { Alert, Image, ScrollView, Text, View } from 'react-native';
 
 import { Veiculo } from '../api/veiculos';
 import { useVehicle } from '../context/VehicleContext';
@@ -46,6 +46,12 @@ export default function VehicleDetailScreen() {
     <ScrollView contentContainerStyle={styles.container}>
       <Text style={styles.title}>{veiculo.modelo}</Text>
 
+      {veiculo.imagem && (
+  <Image
+    source={{ uri: veiculo.imagem }}
+    style={{ width: '100%', height: 200, borderRadius: 10, marginBottom: 12 }}
+  />
+)}
       <View style={styles.card}>
         <InfoItem label="Ano" value={veiculo.ano} />
         <InfoItem label="Placa" value={veiculo.placa} />
@@ -58,7 +64,7 @@ export default function VehicleDetailScreen() {
 
       <PrimaryButton
         title="Editar"
-        onPress={() => navigation.navigate('VehicleForm', { veiculo })}
+        onPress={() => navigation.navigate('FormularioVeiculo', { veiculo })}
       />
 
       <PrimaryButton

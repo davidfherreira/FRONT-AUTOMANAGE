@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { styles } from './HomeScreen.styles';
 
 export default function HomeScreen({ navigation }: any) {
@@ -12,7 +12,7 @@ export default function HomeScreen({ navigation }: any) {
 
       <Pressable
         style={styles.button}
-        onPress={() => navigation.navigate('Menu')}
+        onPress={() => navigation.navigate('Login')}
       >
         <Text style={styles.buttonText}>Entrar</Text>
       </Pressable>

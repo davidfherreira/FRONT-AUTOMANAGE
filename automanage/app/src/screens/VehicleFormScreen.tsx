@@ -1,19 +1,18 @@
-import React, { useState } from 'react';
-import { ScrollView, Alert } from 'react-native';
 import { useNavigation, useRoute } from '@react-navigation/native';
+import * as ImagePicker from 'expo-image-picker';
+import React, { useState } from 'react';
+import { Alert, Image, ScrollView, View } from 'react-native';
 
 import { Veiculo } from '../api/veiculos';
-import { useVehicle } from '../context/VehicleContext';
 import { styles } from './VehicleFormScreen.styles';
 
+import { atualizarVeiculo, criarVeiculo } from '../api/veiculos';
 import { FormInput } from '../components/FormInput';
 import { PrimaryButton } from '../components/PrimaryButton';
 
 export default function VehicleFormScreen() {
   const navigation = useNavigation<any>();
   const route = useRoute<any>();
-
-  const { adicionarVeiculo, editarVeiculo } = useVehicle();
 
   const veiculo: Veiculo | undefined = route.params?.veiculo;
 
@@ -30,36 +29,60 @@ export default function VehicleFormScreen() {
     veiculo?.valorVenda ? String(veiculo.valorVenda) : ''
   );
 
+  const [imagem, setImagem] = useState<any>(null);
+
+  const escolherImagem = async () => {
+    const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (!perm.granted) {
+      Alert.alert('Permissão necessária');
+      return;
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsEditing: true,
+      quality: 0.5,
+    });
+    
+
+    if (!result.canceled) {
+      setImagem(result.assets[0]);
+    }
+  };
+
   const salvar = async () => {
     if (!modelo || !ano) {
       Alert.alert('Erro', 'Modelo e ano são obrigatórios');
       return;
     }
-
-    const payload: Veiculo = {
-      modelo,
-      ano: Number(ano),
-      placa,
-      cor,
-      chassi,
-      km: Number(km) || 0,
-      valorCompra: Number(valorCompra) || 0,
-      valorVenda: Number(valorVenda) || 0,
-    };
-
+  
     try {
+      const veiculoData: Veiculo = {
+        modelo,
+        ano: Number(ano),
+        placa,
+        cor,
+        chassi,
+        km: Number(km),
+        valorCompra: Number(valorCompra),
+        valorVenda: Number(valorVenda),
+      
+      };
+  
       if (veiculo?.id) {
-        await editarVeiculo(veiculo.id, payload);
+        await atualizarVeiculo(veiculo.id, veiculoData);
       } else {
-        await adicionarVeiculo(payload);
+        await criarVeiculo(veiculoData);
       }
-
-      navigation.goBack();
-    } catch (error) {
-      console.error(error);
+  
+      navigation.navigate('ListaVeiculos');
+    } catch (error: any) {
+      console.log(error.response?.data || error.message);
       Alert.alert('Erro', 'Erro ao salvar veículo');
+      navigation.goBack();
     }
-  };
+  };  
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
@@ -96,6 +119,17 @@ export default function VehicleFormScreen() {
         onChangeText={setValorVenda}
         keyboardType="numeric"
       />
+
+      <PrimaryButton title="Selecionar Imagem" onPress={escolherImagem} />
+
+      {imagem && (
+        <View style={{ alignItems: 'center', marginVertical: 12 }}>
+          <Image
+            source={{ uri: imagem.uri }}
+            style={{ width: 220, height: 160, borderRadius: 8 }}
+          />
+        </View>
+      )}
 
       <PrimaryButton title="Salvar" onPress={salvar} />
     </ScrollView>

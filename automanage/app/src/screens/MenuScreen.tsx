@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text, Pressable } from 'react-native';
+import { Pressable, Text, View } from 'react-native';
 import { styles } from './MenuScreen.styles';
 
 export default function MenuScreen({ navigation }: any) {
@@ -9,7 +9,7 @@ export default function MenuScreen({ navigation }: any) {
 
       <Pressable
         style={styles.button}
-        onPress={() => navigation.navigate('VehicleList')}
+        onPress={() => navigation.navigate('Lista Veiculos')}
       >
         <Text style={styles.buttonText}>Veículos</Text>
       </Pressable>

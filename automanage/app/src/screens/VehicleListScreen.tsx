@@ -1,13 +1,15 @@
+import { useNavigation } from '@react-navigation/native';
 import React, { useEffect, useState } from 'react';
 import {
-  View,
-  Text,
-  FlatList,
-  TouchableOpacity,
   Alert,
+  FlatList,
+  Image,
+  Text,
+  TouchableOpacity,
+  View,
 } from 'react-native';
-import { listarVeiculos, deletarVeiculo, Veiculo } from '../api/veiculos';
-import { useNavigation } from '@react-navigation/native';
+
+import { Veiculo, deletarVeiculo, listarVeiculos } from '../api/veiculos';
 import { styles } from './VehicleListScreen.styles';
 
 export default function VehicleListScreen() {
@@ -15,8 +17,12 @@ export default function VehicleListScreen() {
   const navigation = useNavigation<any>();
 
   const carregar = async () => {
-    const data = await listarVeiculos();
-    setVeiculos(data);
+    try {
+      const data = await listarVeiculos();
+      setVeiculos(data);
+    } catch (e) {
+      console.log('Erro ao carregar veículos', e);
+    }
   };
 
   useEffect(() => {
@@ -42,35 +48,72 @@ export default function VehicleListScreen() {
     );
   };
 
+  const renderItem = ({ item }: { item: Veiculo }) => {
+    const imageUri =
+      typeof item.imagem === 'string'
+        ? item.imagem
+        : item.imagem
+
+    return (
+      <View style={styles.card}>
+        {/* ===== IMAGEM ===== */}
+        {imageUri ? (
+          <Image
+            source={{ uri: imageUri }}
+            style={{
+              width: '100%',
+              height: 160,
+              borderRadius: 8,
+              marginBottom: 10,
+            }}
+            resizeMode="cover"
+          />
+        ) : (
+          <View
+            style={{
+              width: '100%',
+              height: 160,
+              borderRadius: 8,
+              marginBottom: 10,
+              backgroundColor: '#ddd',
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}
+          >
+            <Text>Sem imagem</Text>
+          </View>
+        )}
+
+        <Text style={styles.title}>{item.modelo}</Text>
+        <Text>{item.ano}</Text>
+
+        <TouchableOpacity
+          onPress={() =>
+            navigation.navigate('VeiculoDetalhes', { veiculo: item })
+          }
+        >
+          <Text style={styles.link}>Ver detalhes</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => confirmarExclusao(item.id!)}>
+          <Text style={styles.delete}>Excluir</Text>
+        </TouchableOpacity>
+      </View>
+    );
+  };
+
   return (
     <View style={styles.container}>
       <FlatList
         data={veiculos}
         keyExtractor={(item) => item.id!}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            <Text style={styles.title}>{item.modelo}</Text>
-
-            <TouchableOpacity
-              onPress={() =>
-                navigation.navigate('VehicleDetail', { veiculo: item })
-              }
-            >
-              <Text style={styles.link}>Ver detalhes</Text>
-            </TouchableOpacity>
-
-            <TouchableOpacity
-              onPress={() => confirmarExclusao(item.id!)}
-            >
-              <Text style={styles.delete}>Excluir</Text>
-            </TouchableOpacity>
-          </View>
-        )}
+        renderItem={renderItem}
+        contentContainerStyle={{ paddingBottom: 120 }}
       />
 
       <TouchableOpacity
         style={styles.addButton}
-        onPress={() => navigation.navigate('VehicleForm')}
+        onPress={() => navigation.navigate('FormularioVeiculo')}
       >
         <Text style={styles.addText}>+ Novo Veículo</Text>
       </TouchableOpacity>
